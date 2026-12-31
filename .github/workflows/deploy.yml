@@ -19,7 +19,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir site
-          cp index.html quiz.html municipality.html notes.html style.css map.js data.js roads.png site/
+          cp index.html quiz.html municipality.html style.css map.js data.js site/
           touch site/.nojekyll
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4

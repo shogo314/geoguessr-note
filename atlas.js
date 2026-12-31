@@ -33,7 +33,8 @@ function element(tag, attrs) {
 
 let request
 async function showCity() {
-  const name = places.find(c => '#'+encodeURIComponent(c)===location.hash) || (prefecture ? '神奈川県' : '東京23区')
+  const [place,focus] = location.hash.slice(1).split('/')
+  const name = places.find(c => encodeURIComponent(c)===place) || (prefecture ? '神奈川県' : '東京23区')
   city.value = name
   document.title = name+(prefecture?'の市区町村地図':'の区地図')+' | GeoNote'
   document.querySelector('#cityName').textContent = name
@@ -121,6 +122,8 @@ async function showCity() {
     }
     refreshLabels()
   }
+  const match = options.find(item => encodeURIComponent(item.ward)===focus)
+  if (match) match.button.click()
 }
 city.onchange = () => { location.hash = city.value }
 window.onhashchange = showCity

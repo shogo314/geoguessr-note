@@ -7,6 +7,11 @@
 <header><nav><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#00866b"/><path fill="white" d="M25 7L20 20L8 27L13 14Z"/><circle cx="16.5" cy="17" r="2.4" fill="#00866b"/></svg>GeoNote</a><a class="active" href="index.html">ホーム</a><a class="" href="atlas.html">区地図</a><a class="" href="prefecture.html">市区町村地図</a><a class="" href="quiz.html">クイズ</a></nav></header>
 <main class="home">
 <h1>日本の地図帳</h1>
+<search aria-label="全国の地名検索">
+<label class="lookup"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15L22 22" stroke="currentColor" stroke-width="2"/></svg>
+<input type="search" id="query" aria-label="全国の地名検索" placeholder="全国の市区町村・区を検索（漢字・かな）" autocomplete="off" aria-controls="results"></label>
+<div id="matches" hidden><small id="summary" role="status"></small><div id="results"></div></div>
+</search>
 <div class="books">
 <a href="atlas.html"><div class="cover"><svg viewBox="0 0 800 680" aria-hidden="true"></svg></div><div><h2>区地図</h2><p>東京23区と政令指定都市20市</p></div></a>
 <a href="prefecture.html"><div class="cover"><svg viewBox="0 0 800 680" aria-hidden="true"></svg></div><div><h2>市区町村地図</h2><p>全国47都道府県の市区町村と境界</p></div></a>
@@ -16,7 +21,9 @@
 <h2>都道府県から市区町村を調べる</h2>
 <div id="areas"></div>
 <div class="practice"><h2>クイズ</h2><a href="municipality.html">市区町村クイズ →</a><a href="ward.html">区名クイズ →</a></div>
+<footer>地名の読みは「<a href="https://github.com/geolonia/japanese-addresses">Geolonia 住所データ</a>」を加工・補完して作成。</footer>
 </main>
 <script src="places.js"></script>
+<script src="names.js"></script>
 <script src="home.js"></script>
 </html>

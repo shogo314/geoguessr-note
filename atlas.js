@@ -67,19 +67,20 @@ async function showCity() {
     button.textContent = ward
     button.setAttribute('aria-pressed','false')
     options.push({path,label,button})
-    function select() {
+    function toggleWard() {
+      const selecting = !path.classList.contains('chosen')
       for (const option of options) {
-        const active = option.path===path
+        const active = selecting && option.path===path
         option.path.classList.toggle('chosen',active)
         option.label.classList.toggle('chosen',active)
         option.button.setAttribute('aria-pressed',active)
       }
-      selected.textContent = name+'　'+ward
+      selected.textContent = selecting ? name+'　'+ward : name
+      return selecting
     }
-    path.onclick = select
+    path.onclick = toggleWard
     button.onclick = () => {
-      select()
-      zoom(scale,x,y)
+      if (toggleWard()) zoom(scale,x,y)
     }
     districts.append(button)
     svg.append(path)

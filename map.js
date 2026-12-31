@@ -34,7 +34,6 @@ function startGame() {
   let done = false
   let answers
   const hits = new Set()
-  const misses = new Set()
   let zoom = 1
   function resize(scale, x=370, y=310) {
     zoom = Math.max(1, Math.min(8, scale))
@@ -86,39 +85,41 @@ function startGame() {
     answers=questions[name]
     done=false
     hits.clear()
-    misses.clear()
     resize(1)
     for(const path of map.querySelectorAll('path')) path.removeAttribute('class')
     get('name').textContent=name
     get('round').textContent='第 '+index+' 問'
     get('feedback').textContent=''
-    get('check').textContent='答えを見る'
+    get('check').hidden=true
     update()
   }
-  function finish(reveal) {
+  function finish(correct) {
     done=true
-    if(!reveal && !misses.size) score++
+    if(correct) score++
     for(const path of map.querySelectorAll('path')) {
       const region=path.dataset.region
       if(answers.includes(region) && !hits.has(region)) path.classList.add('answer')
     }
-    get('feedback').textContent=(reveal?'正解は':misses.size?'すべて発見！':'正解！')+'\n'+answers.join('、')
+    get('feedback').textContent=(correct?'正解！':'不正解。正解は')+'\n'+answers.join('、')
+    get('check').hidden=false
     get('check').textContent=index===deck.length?'もう一度':'次の問題 →'
     update()
   }
-  get('check').onclick=()=>done?next():finish(true)
+  get('check').onclick=next
   map.addEventListener('choice', e=>{
     if(done) return
     const path=e.target
     const region=path.dataset.region
-    if(hits.has(region)||misses.has(region)) return
+    if(hits.has(region)) return
     const correct=answers.includes(region)
     path.classList.add(correct?'hit':'miss')
     if(correct) hits.add(region)
-    else misses.add(region)
-    get('feedback').textContent=region+(correct?'　正解！':'　不正解')
+    if(!correct || hits.size===answers.length) {
+      finish(correct)
+      return
+    }
+    get('feedback').textContent=region+'　正解！'
     update()
-    if(hits.size===answers.length) finish(false)
   })
   next()
 }

@@ -1,4 +1,4 @@
-function startGame(questions, container, unit, resetView = () => {}) {
+function startGame(questions, container, unit, resetView = () => {}, formatResult = null) {
   const options = container.querySelectorAll('[data-region]')
   const get = id => document.getElementById(id)
   const deck = Object.keys(questions)
@@ -31,14 +31,16 @@ function startGame(questions, container, unit, resetView = () => {}) {
     get('check').hidden=true
     update()
   }
-  function finish(correct) {
+  function finish(correct,pick) {
     done=true
     if(correct) score++
     for(const option of options) {
       const region=option.dataset.region
       if(answers.includes(region) && !hits.has(region)) option.classList.add('answer')
     }
-    get('feedback').textContent=(correct?'正解！':'不正解。正解は')+'\n'+answers.join('、')
+    get('feedback').textContent=formatResult
+      ? formatResult(answers[0],pick)
+      : (correct?'正解！':'不正解。正解は')+'\n'+answers.join('、')
     get('check').hidden=false
     get('check').textContent=index===deck.length?'もう一度':'次の問題 →'
     update()
@@ -55,7 +57,7 @@ function startGame(questions, container, unit, resetView = () => {}) {
     }
     if(correct) hits.add(region)
     if(!correct || hits.size===answers.length) {
-      finish(correct)
+      finish(correct,region)
       return
     }
     get('feedback').textContent=region+'　正解！'

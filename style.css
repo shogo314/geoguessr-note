@@ -62,7 +62,7 @@ main{padding:20px 0}.panel{padding:14px}#name{font-size:26px;margin:4px 0}
 .buildings{display:grid;place-items:center;flex:none;font-size:44px}
 .cities path:not([data-region]){fill:#aed5c8;pointer-events:none}
 .cities path[data-region]{fill:#00675d;stroke:white;stroke-width:.85}
-.cities path[data-region]:is(:hover,:focus-visible){fill:#efb647}
+.cities path[data-region]:where(:hover,:focus-visible){fill:#efb647}
 .cities path[data-region].hit{fill:#00904c}
 .cities path[data-region].miss{fill:#e34d36}
 .cities path[data-region].answer{fill:#ffa800}
@@ -225,3 +225,11 @@ nav{gap:6px;font-size:11px}
 #collapse{display:block;padding:6px 12px;margin-bottom:10px;font-size:14px}
 #phone path.municipal-outline{fill:none;stroke:#ae4916;stroke-width:2.4;pointer-events:none}
 #phone path.possible{fill:url(#stripes);stroke:#af6511}
+.dial-game .dial-map{padding:0}
+.dial-game #phone path[data-region]{--color:#ade0cf}
+.dial-game #phone path[data-region]:where(:hover,:focus-visible){fill:#6fc9b4}
+.dial-game #phone path.hit{fill:#008355}
+.dial-game #phone path.miss{fill:#e46c54}
+.dial-game #phone path.answer{fill:#ffbd41}
+.dial-game #phone path.uncertain{cursor:default}
+.dial-game #phone path:focus{outline:none}

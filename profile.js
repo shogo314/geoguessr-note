@@ -42,26 +42,51 @@ async function showProfile(place,area) {
     reading.textContent += '　行政区域コード '+code
     const owner = administrativeWard ? parent : area
     const image = data[pref+owner][2]
-    if (image) {
-      const file = image.split('/').at(-1)
-      const title = owner+'の'+owner.slice(-1)+'章'
-      const source = profileLink('画像・作者・ライセンス','https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file))
-      const icon = document.createElement('img')
-      icon.alt = title
-      icon.referrerPolicy = 'no-referrer'
-      icon.onerror = () => {icon.hidden=true}
-      icon.src = 'https://upload.wikimedia.org/wikipedia/'+image
-      const figure = document.createElement('figure')
-      const caption = document.createElement('figcaption')
-      caption.textContent = title
-      figure.append(icon,caption)
-      profile.prepend(figure)
-      links.append(source)
-    }
+    addEmblem(owner,image,links)
     const page = article || area+' ('+parent+')'
     links.prepend(profileLink('Wikipedia','https://ja.wikipedia.org/wiki/'+encodeURIComponent(page)))
   } catch {
     metadata = undefined
     links.textContent='関連情報を読み込めませんでした。'
   }
+}
+
+function addEmblem(owner,image,links) {
+  if (!image) return
+
+  const file = image.split('/').at(-1)
+  const title = owner+'の'+owner.slice(-1)+'章'
+  const source = profileLink('画像・作者・ライセンス','https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file))
+  const icon = document.createElement('img')
+  icon.alt = title
+  icon.referrerPolicy = 'no-referrer'
+  icon.onerror = () => {icon.hidden=true}
+  icon.src = 'https://upload.wikimedia.org/wikipedia/'+image
+  const figure = document.createElement('figure')
+  const caption = document.createElement('figcaption')
+  caption.textContent = title
+  figure.append(icon,caption)
+  profile.prepend(figure)
+  links.append(source)
+}
+
+function showPrefecture(name,municipalities) {
+  showProfile()
+  const [capital,image] = prefectureInfo[name]
+  const region = Object.keys(areas).find(key=>areas[key].includes(name))
+  const counts = ['市','区','町','村'].map(kind=>{
+    const number = municipalities.filter(item=>item.endsWith(kind)).length
+    return number ? number+kind : ''
+  }).filter(Boolean)
+  const details = document.createElement('div')
+  const heading = document.createElement('b')
+  heading.textContent = readings[name][''][0]+'　'+region
+  const summary = document.createElement('small')
+  summary.textContent = name.slice(-1)+'庁所在地：'+capital+'　'+counts.join('・')+(name==='北海道'?'（北方領土の6村を含む）':'')
+  const links = document.createElement('div')
+  links.append(profileLink('Wikipedia','https://ja.wikipedia.org/wiki/'+encodeURIComponent(name)))
+  details.append(heading,summary,links)
+  profile.append(details)
+  profile.hidden = false
+  addEmblem(name,image,links)
 }

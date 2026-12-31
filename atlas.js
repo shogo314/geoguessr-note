@@ -59,6 +59,7 @@ async function showCity() {
     return
   }
   selected.textContent = name
+  if (prefecture) showPrefecture(name,Object.keys(data))
   document.querySelector('#total').textContent = Object.keys(data).length+(prefecture?'市区町村':'区')
   const labels = element('g',{'pointer-events':'none'})
   const options = []
@@ -83,7 +84,8 @@ async function showCity() {
         option.label.classList.toggle('chosen',active)
         option.button.setAttribute('aria-pressed',active)
       }
-      showProfile(selecting ? name : null,ward)
+      if (prefecture && !selecting) showPrefecture(name,Object.keys(data))
+      else showProfile(selecting ? name : null,ward)
       selected.textContent = selecting ? name+'　'+ward : name
       if (prefecture) {
         const target = ward.endsWith('区') && name==='東京都' ? '東京23区' : ward

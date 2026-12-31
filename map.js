@@ -24,16 +24,8 @@ for (const svg of document.querySelectorAll('main svg')) {
   svg.append(divider)
 }
 
-if (map) startGame()
-
-function startGame() {
+if (map) {
   const get = id => document.getElementById(id)
-  const deck = Object.keys(questions)
-  let index = 0
-  let score = 0
-  let done = false
-  let answers
-  const hits = new Set()
   let zoom = 1
   function resize(scale, x=370, y=310) {
     zoom = Math.max(1, Math.min(8, scale))
@@ -69,60 +61,5 @@ function startGame() {
     drag.y=e.clientY
   }
   map.onpointerup = map.onpointercancel = () => {drag=null}
-  function update() {
-    get('count').textContent = hits.size+' / '+answers.length+' 地域'
-    get('score').textContent = '正解 '+score+' 問'
-  }
-  function next() {
-    if (index===deck.length) {
-      index=0
-      score=0
-    }
-    const pick = index+Math.floor(Math.random()*(deck.length-index))
-    const name = deck[pick]
-    deck[pick]=deck[index]
-    deck[index++]=name
-    answers=questions[name]
-    done=false
-    hits.clear()
-    resize(1)
-    for(const path of map.querySelectorAll('path')) path.removeAttribute('class')
-    get('name').textContent=name
-    get('round').textContent='第 '+index+' 問'
-    get('feedback').textContent=''
-    get('check').hidden=true
-    update()
-  }
-  function finish(correct) {
-    done=true
-    if(correct) score++
-    for(const path of map.querySelectorAll('path')) {
-      const region=path.dataset.region
-      if(answers.includes(region) && !hits.has(region)) path.classList.add('answer')
-    }
-    get('feedback').textContent=(correct?'正解！':'不正解。正解は')+'\n'+answers.join('、')
-    get('check').hidden=false
-    get('check').textContent=index===deck.length?'もう一度':'次の問題 →'
-    update()
-  }
-  get('check').onclick=next
-  map.addEventListener('choice', e=>{
-    if(done) return
-    const path=e.target
-    const region=path.dataset.region
-    if(hits.has(region)) return
-    const correct=answers.includes(region)
-    path.classList.add(correct?'hit':'miss')
-    if(correct) hits.add(region)
-    if(!correct || hits.size===answers.length) {
-      finish(correct)
-      return
-    }
-    get('feedback').textContent=region+'　正解！'
-    update()
-  })
-  next()
-}
-function choose(path) {
-  path.dispatchEvent(new Event('choice',{bubbles:true}))
+  startGame(questions, map, '地域', () => resize(1))
 }

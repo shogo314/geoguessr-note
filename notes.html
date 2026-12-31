@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang=ja>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>GeoNote | 地理ノート</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fa;color:#19283c;font:14px system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #dee5ea}
+nav,main{width:min(1140px,92%);margin:auto}
+nav,.row,button,.country{display:flex;align-items:center;gap:10px}
+nav{height:74px;gap:30px}
+strong{font-size:24px;letter-spacing:-1px;margin-right:20px;display:flex;align-items:center;gap:9px}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #dce2e8;border-radius:9px;padding:11px 15px;min-width:0}
+button,select,article{cursor:pointer}
+button{font-weight:600;justify-content:center}
+button:hover,article:hover{box-shadow:0 3px 14px #15334718}
+nav button{height:100%;border:0;border-radius:0;color:#687688;padding:0 5px}
+.active{color:#008469;box-shadow:inset 0 -3px #009878}
+.primary{background:#00866b;color:white;border:none;padding:12px 20px}
+.row{justify-content:space-between}
+main{padding:38px 0}
+h1{font-size:27px;margin:0}
+small{color:#778397;font-size:14px;font-weight:500;margin-left:10px}
+.filters{margin:24px 0;display:flex;gap:12px}
+.filters label{flex:1;display:flex;align-items:center;background:white;border:1px solid #dce2e8;border-radius:9px;padding-left:14px;color:#687688}
+input[type=search]{width:100%;border:none;color:#19283c}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+article{background:white;border-radius:15px;overflow:hidden;border:1px solid #e1e6eb;box-shadow:0 2px 4px #17253906;min-width:0}
+.photo{height:180px;background:#ccdedb center/cover;position:relative}
+.star{position:absolute;right:13px;top:13px;border:none;border-radius:50%;padding:8px;background:#fffffff5}
+.info{padding:17px 19px 20px}
+.country{font-weight:600;color:#536275;gap:7px;font-size:13px}
+.flag{font-size:20px}
+h2{font-size:18px;margin:7px 0 14px;overflow-wrap:anywhere}
+span.tag{background:#e3f6ef;color:#08745e;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;display:inline-block;margin-right:6px}
+dialog{width:min(490px,95%);border:none;border-radius:16px;color:inherit;padding:24px}
+dialog::backdrop{background:#13233980}
+form{display:grid;gap:12px}
+form label{display:grid;gap:5px}
+textarea{height:110px}
+@media(max-width:900px){#cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){#cards{grid-template-columns:1fr}nav{gap:12px;font-size:12px}strong{font-size:19px;margin:0}.filters{flex-wrap:wrap;gap:6px}.filters label{flex-basis:100%}select{flex:1;padding:9px;font-size:12px}h1{font-size:21px}.primary{padding:10px}main{padding:24px 0}}
+</style>
+<header><nav><strong onclick="location.href='index.html'" style="cursor:pointer"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#00866b"/><path fill="white" d="M25 7L20 20L8 27L13 14Z"/><circle cx="16.5" cy="17" r="2.4" fill="#00866b"/></svg>GeoNote</strong><button id=all class=active>すべてのノート</button><button id=fav>お気に入り</button></nav></header>
+<main>
+<div class=row><h1 id=heading></h1><button class=primary id=add>＋　ノートを追加</button></div>
+<div class=filters><label><svg width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg><input type=search id=query placeholder="キーワードで検索"></label><select id=region aria-label="国・地域"></select><select id=category aria-label="カテゴリ"></select><select id=order aria-label="並び順"><option>新しい順</option><option>古い順</option><option>国名順</option></select></div>
+<section id=cards></section>
+</main>
+<dialog id=editor><form id=entry>
+<div class=row><b id=caption></b><button type=button id=closeBtn>閉じる</button></div>
+<label>タイトル<input required maxlength=100 id=titleField></label>
+<label>国・地域<input required id=place></label>
+<label>カテゴリ（カンマ区切り）<input required id=tags></label>
+<label>メモ<textarea id=memo></textarea></label>
+<label>写真<input type=file accept="image/*" id=file></label>
+<div class=row><button type=button id=removeBtn>削除</button><button class=primary>保存</button></div>
+</form></dialog>
+<script>
+const samples=[
+['🇮🇸 アイスランド','黄色いボラード','道路,ボラード'],
+['🇯🇵 日本','電柱の黄黒ストライプ','電柱,街並み'],
+['🇦🇺 オーストラリア','赤土とユーカリの木','土壌,植生'],
+['🇳🇴 ノルウェー','フィヨルド沿いの道路','地形,道路'],
+['🇹🇭 タイ','白黒のボラード','ボラード,道路'],
+['🇿🇦 南アフリカ','黄色い路肩線','道路,ライン'],
+['🇨🇦 カナダ','針葉樹林のハイウェイ','植生,道路'],
+['🇮🇹 イタリア','トスカーナの糸杉','植生,地形'],
+['🇨🇱 チリ','アタカマ砂漠の風景','地形,土壌']
+].map(([country,title,labels],id)=>({country,title,labels,id,star:[0,2,4].includes(id),note:'サンプル（AI生成画像）'}))
+let notes=JSON.parse(localStorage.geoNotes || 'null') ?? samples
+let current
+function save(next){
+ try{localStorage.geoNotes=JSON.stringify(next)}
+ catch{alert('保存できませんでした。画像サイズやブラウザの保存容量を確認してください。');return false}
+ notes=next
+ render()
+ return true
+}
+function options(menu,label,values){
+ const old=menu.value
+ menu.replaceChildren(new Option(label,''),...[...new Set(values)].sort().map(v=>new Option(v,v)))
+ menu.value=old
+ if(menu.selectedIndex<0)menu.selectedIndex=0
+}
+function split(s){return s.split(/[,、，]/).map(v=>v.trim()).filter(Boolean)}
+function element(tag,value,cls){
+ const node=document.createElement(tag)
+ node.className=cls
+ node.textContent=value
+ return node
+}
+function render(){
+ options(region,'すべての国・地域',notes.map(n=>n.country))
+ options(category,'すべてのカテゴリ',notes.flatMap(n=>split(n.labels)))
+ const favorites=fav.classList.contains('active')
+ const list=notes.filter(n=>(!favorites||n.star)&&(!region.value||region.value===n.country)&&(!category.value||split(n.labels).includes(category.value))&&[n.country,n.title,n.note,n.labels].join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))
+ if(order.selectedIndex===1)list.reverse()
+ if(order.selectedIndex===2)list.sort((a,b)=>a.country.localeCompare(b.country,'ja'))
+ heading.textContent=favorites?'お気に入り':'すべてのノート'
+ heading.append(element('small',list.length+' 件',''))
+ cards.replaceChildren()
+ if(!list.length)cards.textContent='該当するノートはありません'
+ for(const n of list){
+ const card=element('article','','')
+ const photo=element('div','','photo')
+ if(n.image)photo.style.backgroundImage='url('+n.image+')'
+ else if(n.id<9)photo.style.background='url(roads.png) '+(n.id%3*50)+'% '+Math.floor(n.id/3)*50+'% / 301% 302%'
+ const star=element('button','','star')
+ star.ariaLabel='お気に入り切替'
+ star.setAttribute('aria-pressed',n.star)
+ star.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" stroke-linejoin="round" stroke-width="2" stroke="'+(n.star?'#efa812':'#526175')+'" fill="'+(n.star?'#ffba24':'none')+'"><path d="M12 2L15 9L23 10L17 15L19 23L12 19L5 23L7 15L1 10L9 9Z"/></svg>'
+ star.onclick=e=>{e.stopPropagation();save(notes.map(x=>x===n?{...x,star:!x.star}:x))}
+ photo.append(star)
+ const info=element('div','','info')
+ const country=element('div',n.country,'country')
+ if(n.country.match(/^\p{Regional_Indicator}{2} /u)){
+ country.textContent=n.country.slice(5)
+ country.prepend(element('span',n.country.slice(0,4),'flag'))
+ }
+ info.append(country,element('h2',n.title,''),...split(n.labels).map(t=>element('span',t,'tag')))
+ card.append(photo,info)
+ card.tabIndex=0
+ card.onclick=()=>edit(n)
+ card.onkeydown=e=>{if(e.target===card&&e.key==='Enter')edit(n)}
+ cards.append(card)
+ }
+}
+function edit(n){
+ current=n
+ entry.reset()
+ caption.textContent=n?'ノートを編集':'ノートを追加'
+ removeBtn.hidden=!n
+ removeBtn.style.display=n?'flex':'none'
+ titleField.value=n?.title||''
+ place.value=n?.country||''
+ tags.value=n?.labels||''
+ memo.value=n?.note||''
+ editor.showModal()
+}
+entry.onsubmit=async e=>{
+ e.preventDefault()
+ const item={...current,id:current?.id??Date.now(),title:titleField.value.trim(),country:place.value.trim(),labels:tags.value,note:memo.value,star:current?.star??fav.classList.contains('active')}
+ if(!item.title||!item.country||!split(item.labels).length)return alert('タイトル、国・地域、カテゴリを入力してください')
+ if(file.files.length){
+ try{
+ const bitmap=await createImageBitmap(file.files[0])
+ const canvas=document.createElement('canvas')
+ const ratio=Math.min(1,960/Math.max(bitmap.width,bitmap.height))
+ canvas.width=Math.max(1,bitmap.width*ratio)
+ canvas.height=Math.max(1,bitmap.height*ratio)
+ canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
+ item.image=canvas.toDataURL('image/jpeg',.8)
+ }catch{return alert('画像を読み込めませんでした')}
+ }
+ if(save(current?notes.map(n=>n===current?item:n):[item,...notes])){
+ editor.close()
+ query.value=region.value=category.value=''
+ render()
+ }
+}
+removeBtn.onclick=()=>{if(confirm('このノートを削除しますか？')&&save(notes.filter(n=>n!==current)))editor.close()}
+closeBtn.onclick=()=>editor.close()
+add.onclick=()=>edit()
+for(const btn of [all,fav])btn.onclick=()=>{
+ all.classList.toggle('active',btn===all)
+ fav.classList.toggle('active',btn===fav)
+ render()
+}
+for(const control of [query,region,category,order])control.oninput=render
+render()
+</script>
+</html>

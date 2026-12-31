@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>市外局番地図 | GeoNote</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#00866b"/><path fill="white" d="M25 7L20 20L8 27L13 14Z"/><circle cx="16.5" cy="17" r="2.4" fill="#00866b"/></svg>GeoNote</a><a href="index.html">ホーム</a><a class="" href="atlas.html">区地図</a><a class="" href="prefecture.html">市区町村地図</a><a class="" href="quiz.html">クイズ</a></nav></header>
+<main class="dial">
+<div class="line"><h1>市外局番地図</h1><a href="index.html">地図帳へ戻る →</a></div>
+<div class="dial-layout">
+<section class="panel">
+<label for="lookup">市外局番・地名から探す</label>
+<input type="search" id="lookup" placeholder="例：03、横浜市" autocomplete="off">
+<div id="choices"></div>
+<div id="info" role="status">地図を読み込み中…</div>
+<div id="towns"></div>
+</section>
+<section class="panel dial-map">
+<div class="line"><span class="key">市外局番境</span><span class="key pref">都道府県境</span><span class="key multi">複数局番</span></div>
+<div class="board">
+<svg id="phone" viewBox="0 0 840 845" aria-label="全国の市外局番">
+<defs><pattern id="stripes" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#fff1cc"/><rect width="2" height="6" fill="#eac477"/></pattern></defs>
+<g id="drawing"></g>
+</svg>
+<div class="zoom"><button id="plus" aria-label="拡大">＋</button><button id="minus" aria-label="縮小">−</button><button id="reset">全国</button></div>
+</div>
+</section>
+</div>
+<footer>市区町村・政令市の行政区ごとに市外局番を集計した概略図です。斜線の区域は選択すると町域別の候補が表示されます。離島は一部移動・省略しています。<br>
+出典：<a href="https://github.com/onak-jp/yubin-data/releases/tag/v2026.09">合同会社オンエーケー 郵便番号データ（2026年9月版）</a>、<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">国土数値情報（行政区域データ）</a>を加工して作成。</footer>
+</main>
+<script src="phone.js"></script>
+</html>

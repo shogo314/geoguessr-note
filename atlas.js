@@ -40,6 +40,7 @@ async function showCity() {
   document.querySelector('#cityName').textContent = name
   document.querySelector('#total').textContent = ''
   svg.setAttribute('aria-label', name+(prefecture?'の市区町村境と名称':'の区境と区名'))
+  showProfile()
   related.hidden = true
   refreshLabels = () => {}
   svg.replaceChildren()
@@ -82,6 +83,7 @@ async function showCity() {
         option.label.classList.toggle('chosen',active)
         option.button.setAttribute('aria-pressed',active)
       }
+      showProfile(selecting ? name : null,ward)
       selected.textContent = selecting ? name+'　'+ward : name
       if (prefecture) {
         const target = ward.endsWith('区') && name==='東京都' ? '東京23区' : ward

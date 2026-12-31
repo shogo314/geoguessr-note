@@ -60,13 +60,11 @@ main{padding:20px 0}.panel{padding:14px}#name{font-size:26px;margin:4px 0}
 #feedback{margin:6px 0}.game p{margin:4px 0;font-size:13px}.zoom button{padding:4px 8px}
 }
 .buildings{display:grid;place-items:center;flex:none;font-size:44px}
-#cities{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-#cities button{padding:17px 0;background:#edf7f4;color:#16463f;border:1px solid #c7e3da}
-#cities button:hover{border-color:#007d66}
-#cities .hit{background:#007d66;color:white}
-#cities .miss{background:#ffdfd9;color:#992e1f;border-color:#e46c54}
-#cities .answer{background:#ffe6a3;color:#674200;border-color:#db9b18}
-@media(max-width:800px){
-#cities{grid-template-columns:repeat(3,1fr);gap:7px}
-#cities button{padding:10px 0;font-size:14px}
-}
+.cities path:not([data-region]){fill:#aed5c8;pointer-events:none}
+.cities path[data-region]{fill:#00675d;stroke:white;stroke-width:.85}
+.cities path[data-region]:is(:hover,:focus-visible){fill:#efb647}
+.cities path[data-region].hit{fill:#00904c}
+.cities path[data-region].miss{fill:#e34d36}
+.cities path[data-region].answer{fill:#ffa800}
+.cities text{font:bold 23px system-ui;fill:#26534b}
+.cities rect{fill:#f7fcfa;stroke:#90bfb0;stroke-width:1.5}

@@ -50,7 +50,9 @@ function startGame(questions, container, unit, resetView = () => {}) {
     const region=option.dataset.region
     if(hits.has(region)) return
     const correct=answers.includes(region)
-    option.classList.add(correct?'hit':'miss')
+    for(const target of options) {
+      if(target.dataset.region===region) target.classList.add(correct?'hit':'miss')
+    }
     if(correct) hits.add(region)
     if(!correct || hits.size===answers.length) {
       finish(correct)

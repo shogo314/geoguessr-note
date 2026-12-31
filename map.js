@@ -4,7 +4,7 @@ for (const svg of document.querySelectorAll('main svg')) {
     const path = document.createElementNS(svg.namespaceURI, 'path')
     path.setAttribute('d', outline)
     svg.append(path)
-    if (svg === map) {
+    if (svg === map && !map.classList.contains("cities")) {
       path.dataset.region = region
       path.setAttribute('tabindex', '0')
       path.setAttribute('role', 'button')
@@ -61,5 +61,10 @@ if (map) {
     drag.y=e.clientY
   }
   map.onpointerup = map.onpointercancel = () => {drag=null}
-  startGame(questions, map, '地域', () => resize(1))
+  const resetView = () => resize(1)
+  if (map.classList.contains('cities')) {
+    startWardQuiz(map, resetView)
+  } else {
+    startGame(questions, map, '地域', resetView)
+  }
 }

@@ -4,8 +4,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ホーム | GeoNote</title>
 <link rel="stylesheet" href="style.css">
-<header><nav><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#00866b"/><path fill="white" d="M25 7L20 20L8 27L13 14Z"/><circle cx="16.5" cy="17" r="2.4" fill="#00866b"/></svg>GeoNote</a><a class="active" href="index.html">ホーム</a><a class="" href="quiz.html">クイズ</a><a href="atlas.html">区地図</a></nav></header>
-<main><section class="hero"><svg viewBox="0 0 740 620" aria-hidden="true"></svg><div><h1>地図で覚える、<br>日本の市区町村。</h1><p>名前を頼りに、地図をクリック。<br>北海道は振興局、それ以外は都道府県を当てよう。</p><a class="cta" href="municipality.html">クイズを始める　→</a></div></section><div class="tiles"><a class="tile" href="municipality.html"><svg class="thumb" viewBox="0 0 740 620"></svg><div><h2>市区町村クイズ</h2><p>市区町村名から地域を当てる</p></div></a></div></main>
-<script src="data.js"></script>
-<script src="map.js"></script>
+<header><nav><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#00866b"/><path fill="white" d="M25 7L20 20L8 27L13 14Z"/><circle cx="16.5" cy="17" r="2.4" fill="#00866b"/></svg>GeoNote</a><a class="active" href="index.html">ホーム</a><a class="" href="atlas.html">区地図</a><a class="" href="prefecture.html">市区町村地図</a><a class="" href="quiz.html">クイズ</a></nav></header>
+<main class="home">
+<h1>日本の地図帳</h1>
+<div class="books">
+<a href="atlas.html"><div class="cover"><svg viewBox="0 0 800 680" aria-hidden="true"></svg></div><div><h2>区地図</h2><p>東京23区と政令指定都市20市</p></div></a>
+<a href="prefecture.html"><div class="cover"><svg viewBox="0 0 800 680" aria-hidden="true"></svg></div><div><h2>市区町村地図</h2><p>全国47都道府県の市区町村と境界</p></div></a>
+</div>
+<h2>都市から区を調べる</h2>
+<div class="links" id="cities"></div>
+<h2>都道府県から市区町村を調べる</h2>
+<div id="areas"></div>
+<div class="practice"><h2>クイズ</h2><a href="municipality.html">市区町村クイズ →</a><a href="ward.html">区名クイズ →</a></div>
+</main>
+<script src="places.js"></script>
+<script src="home.js"></script>
 </html>

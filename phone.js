@@ -34,7 +34,7 @@ function view(value,x=center[0],y=center[1]) {
   const unit = 840/svg.clientWidth/scale
   for (const {codes,points,label} of zones) {
     if (!label) continue
-    if (codes.length>1 && scale<6) {
+    if (codes.length>1 && scale<30) {
       label.style.display="none"
       continue
     }
@@ -102,7 +102,7 @@ function show(codes,rows,focus=false,place=null) {
   if (place) {
     const [x,y,area] = place[3]
     if (place[4]) {
-      marker=draw('path',{d:place[4],class:'current','pointer-events':'none'})
+      marker=draw('path',{d:place[4],class:'municipal-outline','pointer-events':'none'})
     } else {
       marker=draw('circle',{cx:x,cy:y,r:.5,fill:'#a23c17','pointer-events':'none'})
     }
@@ -117,7 +117,7 @@ function show(codes,rows,focus=false,place=null) {
     zone.path.classList.add(exact?'current':'possible')
     matches.push(zone)
   }
-  if (focus && !place) {
+  if (focus && !place && matches.length) {
     const target=matches.find(zone=>zone.codes===codes) ||
       matches.find(zone=>zone.codes.length===1) || matches[0]
     const [x,y,area]=target.points[0]
@@ -203,13 +203,22 @@ function expand(codes) {
   switchMap(true,key)
   const [x,y,area]=shape[2][0]
   view(Math.max(scale,Math.min(45,5/Math.sqrt(area))),x,y)
-  const localRows=addresses.filter(row=>prefixKey(row[1])===key)
-  const numbers=[...new Set(localRows.flatMap(row=>row[1]))].sort()
+  const numbers=[...new Set(zones.filter(zone=>zone.local).flatMap(zone=>zone.codes))].sort()
+  const localRows=addresses.filter(row=>row[1].some(code=>numbers.includes(code)))
   show(numbers,localRows)
   info.textContent=key+'　'+numbers.length+'局番・'+localRows.length+'市区町村'
-  for (const zone of zones) {
-    if (prefixKey(zone.codes)!==key) zone.path.classList.remove('current','possible')
+  // 選択区域内の局番ごとの色と、候補が複数ある町域の斜線を保つ。
+  for (const zone of zones) zone.path.classList.remove('current','possible')
+}
+
+function showMunicipality(row) {
+  if (grouped && row[4]) {
+    const key=prefixKey(row[1])
+    if (key.includes('/')) switchMap(false)
+    else expand([key])
   }
+  const place=addresses.find(item=>item[0]===row[0])
+  show(place[1],[place],true,place)
 }
 
 function search(value) {
@@ -224,7 +233,7 @@ function search(value) {
     if (term.length===3 && expanded===prefix) return
   }
   const direct=rows.find(row=>row[0]===term)
-  if (direct) return show(direct[1],[direct],true,direct)
+  if (direct) return showMunicipality(direct)
   const numeric=/^\d+$/.test(term)
   const hits=rows.filter(([name,codes])=> numeric ? codes.some(c=>c.startsWith(term)) : name.includes(term))
   const codes=[...new Set(hits.flatMap(row=>row[1]).filter(c=>c.startsWith(term)))].sort()
@@ -233,7 +242,7 @@ function search(value) {
     return
   }
   if (!numeric && hits.length===1) {
-    show(hits[0][1],hits,true,hits[0])
+    showMunicipality(hits[0])
     return
   }
   info.textContent=hits.length ? '候補を選んでください。':'該当する地域がありません。'
@@ -249,8 +258,9 @@ lookup.onkeydown=e=>{
 }
 
 function renderMap(shapes) {
-  for (const [codes,d,points] of shapes) {
-    const path=draw('path',{d,style:codes.length>1?'--color:url(#stripes)':'--color:#c2e5d9','fill-rule':'evenodd'})
+  const colors=['#b2dfd2','#f4d9ad','#bfdbf3','#d9cfef','#d1e6a7','#f1c7c5']
+  for (const [codes,d,points,color] of shapes) {
+    const path=draw('path',{d,style:codes.length>1?'--color:url(#stripes)':'--color:'+colors[color],'fill-rule':'evenodd'})
     path.onclick=()=>{
       lookup.value=''
       if (grouped && prefixKey(codes)!==expanded) return expand(codes)
@@ -263,9 +273,9 @@ function renderMap(shapes) {
   }
   draw('path',{d:prefectures.join(''),class:'pref-lines'})
   draw('path',{d:'M36 345H259L350 254M608 700H785',class:'inset-lines'})
-  zones.sort((a,b)=>b.local-a.local || b.points[0][2]-a.points[0][2])
+  zones.sort((a,b)=>b.local-a.local || a.codes.length-b.codes.length || b.points[0][2]-a.points[0][2])
   for(const zone of zones) {
-    if (zone.local || zone.codes.length===1 || zone.points[0][2]>.002) {
+    if (zone.codes.length===1 || zone.points[0][2]>.00012) {
       zone.label=draw('text',{'text-anchor':'middle','dominant-baseline':'central'})
       zone.label.textContent=zone.codes.join('/')
     }

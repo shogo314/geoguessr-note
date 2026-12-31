@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>区地図 | GeoNote</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#00866b"/><path fill="white" d="M25 7L20 20L8 27L13 14Z"/><circle cx="16.5" cy="17" r="2.4" fill="#00866b"/></svg>GeoNote</a><a class="" href="index.html">ホーム</a><a href="quiz.html">クイズ</a><a class="active" href="atlas.html">区地図</a></nav></header>
+<main>
+<div class="line"><h1>区地図</h1><a class="back" href="ward.html">区名クイズへ →</a></div>
+<div class="atlas">
+<section class="panel">
+<div class="line"><label for="city">都市</label><select id="city"></select></div>
+<div class="line"><h2 id="cityName"></h2><small id="total"></small></div>
+<p>地図か一覧で区を選ぶと、位置を確認できます。</p>
+<div id="districts"></div>
+</section>
+<section class="panel atlas-map">
+<div class="line"><strong id="selected" role="status"></strong><div class="zoom">
+<button id="less" aria-label="縮小">−</button><button id="more" aria-label="拡大">＋</button><button id="whole">全体</button>
+</div></div>
+<div class="viewport"><svg id="districtMap" viewBox="0 0 800 680"></svg></div>
+</section>
+</div>
+<footer>国土交通省「<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">国土数値情報（行政区域データ）</a>」（2026年1月1日）を加工して作成。</footer>
+</main>
+<script src="atlas.js"></script>
+</html>

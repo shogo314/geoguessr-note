@@ -71,3 +71,33 @@ main{padding:20px 0}.panel{padding:14px}#name{font-size:26px;margin:4px 0}
 .cities path[aria-hidden]{stroke-width:.14}
 .cities clipPath rect{stroke:none}
 .cities > rect{fill:#f7fcfa;stroke:#90bfb0;stroke-width:1.5}
+
+.atlas{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:22px;align-items:start}
+.atlas .line{justify-content:space-between}
+.atlas select{font:inherit;color:inherit;flex:1;padding:9px;border:1px solid #bedbd1;border-radius:9px;background:white}
+.atlas h2{margin-top:16px}
+.atlas p{font-size:14px;margin:8px 0 16px}
+#districts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#districts button{background:#eaf5f1;color:#18584e;padding:7px 0;font-size:14px}
+#districts button:hover{background:#c3e6db}
+#districts button[aria-pressed=true]{color:white;background:#006657}
+.atlas-map{padding:0}
+.atlas-map .line{padding:12px 16px;flex-wrap:wrap}
+.atlas-map .zoom{position:static}
+.viewport{aspect-ratio:800/680;background:#e4f4f1;overflow:auto}
+#districtMap{display:block}
+#districtMap path{fill:#97d2be;stroke-width:1.8;cursor:pointer}
+#districtMap path:hover{fill:#63bca4}
+#districtMap path.chosen{fill:#006756}
+#districtMap text{font:700 18px system-ui;fill:#103e37;stroke:#f0fff9;stroke-width:3;paint-order:stroke}
+#districtMap text.chosen{fill:white;stroke:#006756}
+@media(max-width:800px){
+.atlas{grid-template-columns:1fr;gap:12px;margin-top:12px}
+.atlas section:first-child{display:contents}
+.atlas .line:first-child{grid-row:1}
+.atlas .atlas-map{grid-row:2}
+.atlas section:first-child>.line:nth-child(2),.atlas p{display:none}
+#districts{grid-template-columns:repeat(4,1fr)}
+.atlas-map .line{padding:8px;gap:6px;font-size:13px}
+nav{gap:10px}
+}

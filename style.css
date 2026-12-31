@@ -101,3 +101,48 @@ main{padding:20px 0}.panel{padding:14px}#name{font-size:26px;margin:4px 0}
 .atlas-map .line{padding:8px;gap:6px;font-size:13px}
 nav{gap:10px}
 }
+
+.books{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:22px 0 34px}
+.books a{border:1px solid #d4e5df;border-radius:20px;overflow:hidden;background:white}
+.books a:hover{border-color:#00866b}
+.cover{height:245px;background-color:#e1f3eb;background-image:linear-gradient(#80bca822 1px,transparent 1px),linear-gradient(90deg,#80bca822 1px,transparent 1px);background-size:28px 28px;--shade0:#449b80;--shade1:#9cd0af;--shade2:#65b89a;--shade3:#20816c;--shade4:#77c2aa}
+.books a+a .cover{background-color:#e3f1fa;--shade0:#4184b1;--shade1:#86c3db;--shade2:#69a7cf;--shade3:#386c9c;--shade4:#5cb4bd}
+.cover svg{width:100%;height:100%}
+.cover path{stroke-width:3}
+.books a>div+div{padding:18px 24px}
+.books h2:after{content:'→';float:right;color:#007d66}
+.books p{margin:4px 0}
+.home>h2,.practice h2{font-size:20px;margin:22px 0 12px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a,.practice a{padding:7px 14px;border-radius:9px;border:1px solid #d9e6e0;background:white;font-weight:550}
+.links a:hover,.practice a:hover{background:#d8f3e9;color:#006753}
+#areas section{display:flex;align-items:center;gap:14px;border-top:1px solid #dce5e1;padding:13px 0}
+#areas h3{font-size:15px;color:#4b6965;min-width:112px;margin:0}
+.practice{display:flex;gap:14px;align-items:center;border-top:1px solid #dce5e1;margin-top:22px;padding:20px 0;flex-wrap:wrap}
+.practice h2{margin:0}
+.prefecture #districts{max-height:360px;overflow:auto;grid-template-columns:repeat(2,1fr)}
+.prefecture #districtMap text{font-size:var(--label-size);stroke-width:.15em}
+.prefecture #districtMap path{fill-rule:evenodd;stroke-width:.85}
+#related:not([hidden]){display:block;padding:9px 16px;color:#007d66;font-weight:bold}
+@media(max-width:800px){
+nav{gap:9px;font-size:12px}
+.brand{font-size:17px}
+.brand svg{width:25px}
+.books{gap:10px;margin:14px 0 24px}
+.cover{height:132px}
+.books a>div+div{padding:12px}
+.books h2{font-size:16px}
+.books p{font-size:12px}
+.links a,.practice a{padding:6px 10px;font-size:14px}
+#areas section{display:block}
+#areas h3{margin-bottom:6px}
+.home>h2,.practice h2{font-size:17px}
+.prefecture #districts{grid-template-columns:repeat(3,1fr);max-height:none}
+.prefecture .line h1{font-size:22px}
+.prefecture .atlas-map{position:sticky;top:0;z-index:1}
+}
+@media(max-width:360px){
+nav{gap:6px;font-size:11px}
+.brand{font-size:15px}
+.brand svg{width:20px}
+}

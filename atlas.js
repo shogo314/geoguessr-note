@@ -3,17 +3,17 @@ const districts = document.querySelector('#districts')
 const svg = document.querySelector('#districtMap')
 const viewport = svg.parentElement
 const selected = document.querySelector('#selected')
-const cities = [
-  '札幌市','仙台市','さいたま市','千葉市','東京23区','横浜市','川崎市','相模原市',
-  '新潟市','静岡市','浜松市','名古屋市','京都市','大阪市','堺市','神戸市','岡山市',
-  '広島市','北九州市','福岡市','熊本市'
-]
-for (const name of cities) city.add(new Option(name,name))
+const prefecture = Boolean(document.querySelector('.prefecture'))
+const places = prefecture ? Object.values(areas).flat() : cities
+const related = document.querySelector('#related')
+let refreshLabels = () => {}
+for (const name of places) city.add(new Option(name,name))
 
 let scale = 1
 function zoom(value, x=400, y=340) {
-  scale = Math.min(5,Math.max(1,value))
+  scale = Math.min(prefecture?20:5,Math.max(1,value))
   svg.style.width = scale*100+'%'
+  refreshLabels()
   viewport.scrollLeft = x/800*svg.clientWidth-viewport.clientWidth/2
   viewport.scrollTop = y/680*svg.clientHeight-viewport.clientHeight/2
 }
@@ -33,12 +33,14 @@ function element(tag, attrs) {
 
 let request
 async function showCity() {
-  const name = cities.find(c => '#'+encodeURIComponent(c)===location.hash) || '東京23区'
+  const name = places.find(c => '#'+encodeURIComponent(c)===location.hash) || (prefecture ? '神奈川県' : '東京23区')
   city.value = name
-  document.title = name+'の区地図 | GeoNote'
+  document.title = name+(prefecture?'の市区町村地図':'の区地図')+' | GeoNote'
   document.querySelector('#cityName').textContent = name
   document.querySelector('#total').textContent = ''
-  svg.setAttribute('aria-label', name+'の区境と区名')
+  svg.setAttribute('aria-label', name+(prefecture?'の市区町村境と名称':'の区境と区名'))
+  related.hidden = true
+  refreshLabels = () => {}
   svg.replaceChildren()
   districts.replaceChildren()
   zoom(1)
@@ -47,7 +49,7 @@ async function showCity() {
   request = new AbortController()
   let data
   try {
-    const response = await fetch('districts/'+name+'.json',{signal:request.signal})
+    const response = await fetch((prefecture?'prefectures/':'districts/')+name+'.json',{signal:request.signal})
     if (!response.ok) throw Error(response.status)
     data = await response.json()
   } catch(error) {
@@ -55,9 +57,13 @@ async function showCity() {
     return
   }
   selected.textContent = name
-  document.querySelector('#total').textContent = Object.keys(data).length+'区'
+  document.querySelector('#total').textContent = Object.keys(data).length+(prefecture?'市区町村':'区')
   const labels = element('g',{'pointer-events':'none'})
   const options = []
+  const insetTop = {'東京都':395,'沖縄県':446,'鹿児島県':446}[name]
+  if (insetTop) {
+    svg.append(element('line',{x1:18,x2:782,y1:insetTop,y2:insetTop,stroke:'#60998b','stroke-dasharray':'6 6'}))
+  }
   for (const ward of Object.keys(data).sort((a,b)=>a.localeCompare(b,'ja'))) {
     const [x,y,d] = data[ward]
     const path = element('path',{d,'fill-rule':'evenodd'})
@@ -66,7 +72,7 @@ async function showCity() {
     const button = document.createElement('button')
     button.textContent = ward
     button.setAttribute('aria-pressed','false')
-    options.push({path,label,button})
+    options.push({path,label,button,x,y,ward})
     function toggleWard() {
       const selecting = !path.classList.contains('chosen')
       for (const option of options) {
@@ -76,17 +82,45 @@ async function showCity() {
         option.button.setAttribute('aria-pressed',active)
       }
       selected.textContent = selecting ? name+'　'+ward : name
+      if (prefecture) {
+        const target = ward.endsWith('区') && name==='東京都' ? '東京23区' : ward
+        related.hidden = !selecting || !cities.includes(target)
+        related.href = 'atlas.html#'+target
+        related.textContent = target+'の区地図 →'
+        refreshLabels()
+      }
       return selecting
     }
     path.onclick = toggleWard
     button.onclick = () => {
-      if (toggleWard()) zoom(scale,x,y)
+      if (toggleWard()) {
+        zoom(prefecture ? Math.max(scale,3) : scale,x,y)
+        if (viewport.getBoundingClientRect().bottom < 120) viewport.scrollIntoView({block:'center'})
+      }
     }
     districts.append(button)
     svg.append(path)
     labels.append(label)
   }
   svg.append(labels)
+  if (prefecture) {
+    // 拡大するほど多くの地名を表示し、選択中の名前を最優先にする。
+    refreshLabels = () => {
+      const size = Math.max(4,18/scale**0.6)
+      labels.style.setProperty('--label-size',size+'px')
+      const placed = []
+      for (const item of [...options].sort((a,b)=>b.path.classList.contains('chosen')-a.path.classList.contains('chosen'))) {
+        const {x,y,ward,label} = item
+        const half = size*ward.length/2+1
+        const center = Math.max(half,Math.min(800-half,x))
+        label.setAttribute('x',center)
+        const overlap = placed.some(p => Math.abs(p.x-center)<p.half+half && Math.abs(p.y-y)<size*1.4)
+        label.style.display = overlap?'none':''
+        if (!overlap) placed.push({x:center,y,half})
+      }
+    }
+    refreshLabels()
+  }
 }
 city.onchange = () => { location.hash = city.value }
 window.onhashchange = showCity

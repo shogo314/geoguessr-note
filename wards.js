@@ -84,12 +84,27 @@ function startWardQuiz(map, resetView) {
     }
   }
   plot(Object.keys(wardsByCity), (x,y) => [x,y])
-  draw('rect',{x:14,y:68,width:300,height:240,rx:15})
-  draw('text',{x:30,y:100}).textContent='関東'
-  plot(kanto, (x,y) => [25+(x-451)*6,110+(y-399)*6.5], true)
-  draw('rect',{x:512,y:363,width:218,height:246,rx:15})
-  draw('text',{x:525,y:395}).textContent='関西'
-  plot(kansai, (x,y) => [520+(x-297)*5.4,407+(y-426)*5.3], true)
+  function inset(label, cities, frame, x0, y0, scaleX, scaleY) {
+    const {x,y,width,height} = frame
+    draw('rect',{...frame,rx:15})
+    draw('text',{x:x+15,y:y+32}).textContent=label
+    const left=x+5
+    const top=y+38
+    const clip=draw('clipPath',{id:'clip-'+label})
+    clip.append(draw('rect',{x:left,y:top,width:width-10,height:height-44,rx:9}))
+    const land=draw('g',{
+      class:'inset-land',
+      transform:`translate(${left} ${top}) scale(${scaleX} ${scaleY}) translate(${-x0} ${-y0})`
+    })
+    for(const outline of Object.values(regions)) {
+      land.append(draw('path',{d:outline}))
+    }
+    const layer=draw('g',{'clip-path':'url(#clip-'+label+')'})
+    layer.append(land)
+    plot(cities, (x,y) => [left+(x-x0)*scaleX,top+(y-y0)*scaleY], true)
+  }
+  inset('関東', kanto, {x:14,y:86,width:300,height:240}, 450,398.4,6,6.5)
+  inset('関西', kansai, {x:512,y:363,width:218,height:246}, 296.4,425,5.4,5.3)
 
   // 市域の外側も画面上で12pxまで受け付け、重なる場合は近い輪郭を優先する。
   const targets = [...map.querySelectorAll('[data-region]')]

@@ -221,3 +221,5 @@ nav{gap:6px;font-size:11px}
 .dial-switch button{flex:1;padding:8px 0}
 .dial-switch button[aria-pressed=false]{background:transparent;color:#44645e}
 #mode-note{font-size:13px;margin:6px 0 14px}
+#collapse[hidden]{display:none}
+#collapse{display:block;padding:6px 12px;margin-bottom:10px;font-size:14px}

@@ -28,6 +28,8 @@ function view(value,x=center[0],y=center[1]) {
   svg.setAttribute('viewBox',[left,top,w,h].join(' '))
   const size = Math.max(11,svg.clientWidth/64)*840/svg.clientWidth/scale
   const placed = []
+  const controls = document.querySelector(".board .zoom").getBoundingClientRect()
+  const unit = 840/svg.clientWidth/scale
   for (const {codes,points,label} of zones) {
     if (!label) continue
     if (codes.length>1 && scale<6) {
@@ -35,7 +37,7 @@ function view(value,x=center[0],y=center[1]) {
       continue
     }
     const width = size*label.textContent.length*.64
-    const point = points.find(([a,b,area])=>Math.sqrt(area)*43>size*.38 && a>left+width/2 && a<left+w-width/2 && b>top+size && b<top+h-size &&
+    const point = points.find(([a,b,area])=>Math.sqrt(area)*43>size*.38 && (a>left+width/2+(controls.width+20)*unit || b>top+size+(controls.height+20)*unit) && a>left+width/2 && a<left+w-width/2 && b>top+size && b<top+h-size &&
       placed.every(([u,v,r])=>Math.abs(b-v)>size*1.45 || Math.abs(a-u)>(r+width)/2+size*.4))
     label.style.display = point?'':'none'
     if (!point) continue
@@ -103,7 +105,7 @@ function show(codes,rows,focus=false,place=null) {
     }
     info.textContent=place[0]+'　'+codes.join(' ／ ')
     view(Math.min(65,Math.max(6,3/Math.sqrt(area))),x,y)
-    if (codes.length===1) return
+    if (codes.length===1 && !place[4]) return
   }
   const matches = []
   for(const zone of zones) {
@@ -125,7 +127,7 @@ function show(codes,rows,focus=false,place=null) {
     const row=document.createElement('details')
     const title=document.createElement('summary')
     title.textContent=name+'　'+numbers.join('／')
-    if (numbers.length===1) {
+    if (numbers.length===1 && !Object.keys(groups).length) {
       const item=document.createElement('p')
       item.textContent=title.textContent
       towns.append(item)
@@ -143,11 +145,34 @@ function show(codes,rows,focus=false,place=null) {
 }
 
 let rows
+let detailedShapes, prefixShapes, prefectures, addresses
+let grouped = true
+function switchMap(usePrefixes) {
+  grouped=usePrefixes
+  get('prefix').setAttribute('aria-pressed',grouped)
+  get('detail').setAttribute('aria-pressed',!grouped)
+  get('mode-note').textContent=grouped?'03・04・06は2桁で表示します。':'市外局番を末尾まで表示します。'
+  if (!addresses) return
+  reset()
+  drawing.replaceChildren()
+  zones.length=0
+  rows=addresses.map(([name,codes,groups,point,outline])=>{
+    if (!grouped) return [name,codes,groups,point,outline]
+    const prefixes=[...new Set(codes.map(code=>code.slice(0,3)))]
+    return [name,prefixes,groups,point,outline]
+  })
+  renderMap(grouped ? prefixShapes : detailedShapes)
+  view(scale)
+}
+get('prefix').onclick = ()=>{ lookup.value=''; switchMap(true) }
+get('detail').onclick = ()=>{ lookup.value=''; switchMap(false) }
+
 function search(value) {
   reset()
   lookup.value=value
   const term=value.normalize('NFKC').replace(/[\s-]/g,'')
   if (!term || !rows) return
+  if (grouped && /^\d{4,}$/.test(term)) switchMap(false)
   const direct=rows.find(row=>row[0]===term)
   if (direct) return show(direct[1],[direct],true,direct)
   const numeric=/^\d+$/.test(term)
@@ -173,10 +198,7 @@ lookup.onkeydown=e=>{
   if (e.key==='Enter' && !e.isComposing) choices.firstElementChild?.click()
 }
 
-async function initPhone() {
-  const response=await fetch('phone.json')
-  const [shapes,prefectures,addresses]=await response.json()
-  rows=addresses
+function renderMap(shapes) {
   for (const [codes,d,points] of shapes) {
     const path=draw('path',{d,style:codes.length>1?'--color:url(#stripes)':'--color:#c2e5d9','fill-rule':'evenodd'})
     path.onclick=()=>{
@@ -195,7 +217,17 @@ async function initPhone() {
       zone.label.textContent=zone.codes.join('/')
     }
   }
-  view(1)
+}
+
+async function initPhone() {
+  const [full,prefix]=await Promise.all(['phone.json','prefixes.json'].map(async file=>{
+    const response=await fetch(file)
+    if (!response.ok) throw Error(response.status)
+    return response.json()
+  }))
+  ;[detailedShapes,prefectures,addresses]=full
+  prefixShapes=prefix
+  switchMap(grouped)
   window.addEventListener('resize',()=>view(scale))
   search(lookup.value)
 }

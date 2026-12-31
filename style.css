@@ -223,3 +223,5 @@ nav{gap:6px;font-size:11px}
 #mode-note{font-size:13px;margin:6px 0 14px}
 #collapse[hidden]{display:none}
 #collapse{display:block;padding:6px 12px;margin-bottom:10px;font-size:14px}
+#phone path.municipal-outline{fill:none;stroke:#ae4916;stroke-width:2.4;pointer-events:none}
+#phone path.possible{fill:url(#stripes);stroke:#af6511}

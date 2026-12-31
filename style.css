@@ -175,3 +175,45 @@ nav{gap:6px;font-size:11px}
 #profile small,#profile a{font-size:12px}
 .prefecture .atlas-map{max-height:75svh;overflow:auto}
 }
+
+.dial-link{display:flex;gap:18px;align-items:center;padding:14px 22px;border:1px solid #cee1da;background:white;border-radius:16px;margin:16px 0 30px}
+.dial-link span{font-size:32px;color:#007d66}
+.dial-link p{margin:0;font-size:14px}
+.dial-link:after{content:'→';margin-left:auto;font-size:24px;color:#007d66}
+.dial-link:hover{border-color:#007d66}
+.dial-layout{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-top:20px;align-items:start}
+.dial-layout .panel{padding:18px}
+.dial-layout .dial-map{padding:0}
+.dial .line>a{color:#007d66;font-size:14px}
+.dial label{font-weight:bold}
+#lookup{width:100%;padding:10px;border-radius:8px;border:1px solid #a7c6bd;font:inherit;font-size:16px;margin:8px 0}
+#choices{display:flex;flex-wrap:wrap;gap:5px;overflow:auto;max-height:150px}
+#choices button{font-size:14px;padding:5px 9px}
+#info{font-weight:650;margin:8px 0}
+#towns{overflow:auto;max-height:460px;font-size:14px}
+#towns p,#towns details{padding:8px 0;margin:0;border-top:1px solid #dae5e1}
+#towns summary{cursor:pointer}
+.dial-map .line{padding:12px 16px;font-size:13px;justify-content:start;gap:20px}
+.key:before{content:'';display:inline-block;vertical-align:middle;width:22px;border-top:2px solid #22685b;margin-right:6px}
+.key.pref:before{border-top:1px dashed #78958e}
+.key.multi:before{height:13px;border:0;background:repeating-linear-gradient(125deg,#fff1cc 0 4px,#eac477 4px 6px)}
+.board{position:relative;background:#e8f4f2}
+#phone{width:100%;display:block;touch-action:none;user-select:none}
+#phone path{cursor:pointer;fill:var(--color);stroke:#286c60;stroke-width:1.1;vector-effect:non-scaling-stroke}
+#phone path.current{fill:#f6ae41}
+#phone path.possible{fill:#ffd481}
+#phone .pref-lines,#phone .inset-lines{fill:none;pointer-events:none;stroke:#6d9188;stroke-width:.75;stroke-dasharray:3 2}
+#phone .inset-lines{stroke:#82a7a1;stroke-dasharray:7 5}
+#phone text{pointer-events:none;font-weight:750;fill:#123f3a;stroke:white;paint-order:stroke}
+@media(max-width:800px){
+.dial-layout{grid-template-columns:1fr;gap:10px}
+.dial-layout .panel:first-child{padding:10px}
+.dial-map .line{gap:9px;font-size:12px;padding:9px}
+#towns{max-height:124px}
+.dial h1{font-size:24px}
+#info{font-size:13px;margin:4px 0}
+}
+@media(min-width:801px){
+.dial-layout{grid-template-columns:minmax(290px,1fr) min(66%,max(510px,calc(94vh - 220px)));justify-content:center}
+.dial-map{width:100%}
+}

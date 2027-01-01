@@ -36,6 +36,9 @@ async function showCity() {
   const [place,focus] = location.hash.slice(1).split('/')
   const name = places.find(c => encodeURIComponent(c)===place) || (prefecture ? '神奈川県' : '東京23区')
   city.value = name
+  const practice = document.querySelector('#practice')
+  practice.href = 'local-quiz.html?'+(prefecture?'pref':'ward')+'='+name
+  practice.textContent = name+'で地図クイズ →'
   document.title = name+(prefecture?'の市区町村地図':'の区地図')+' | GeoNote'
   document.querySelector('#cityName').textContent = name
   document.querySelector('#total').textContent = ''

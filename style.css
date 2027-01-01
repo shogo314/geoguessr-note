@@ -74,7 +74,7 @@ main{padding:20px 0}.panel{padding:14px}#name{font-size:26px;margin:4px 0}
 
 .atlas{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:22px;align-items:start}
 .atlas .line{justify-content:space-between}
-.atlas select{font:inherit;color:inherit;flex:1;padding:9px;border:1px solid #bedbd1;border-radius:9px;background:white}
+.atlas select,.local select{font:inherit;color:inherit;flex:1;padding:9px;border:1px solid #bedbd1;border-radius:9px;background:white}
 .atlas h2{margin-top:16px}
 .atlas p{font-size:14px;margin:8px 0 16px}
 #districts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -233,3 +233,10 @@ nav{gap:6px;font-size:11px}
 .dial-game #phone path.answer{fill:#ffbd41}
 .dial-game #phone path.uncertain{cursor:default}
 .dial-game #phone path:focus{outline:none}
+
+.local select{margin-bottom:12px}
+.local .map path{fill:#97d2be;vector-effect:non-scaling-stroke;stroke-width:1}
+.local .map path:hover,.local .map path:focus-visible{fill:#62bca5}
+.local .map path.hit{fill:#008355}
+.local .map path.miss{fill:#e46c54}
+.local .map path.answer{fill:#ffbd41}

@@ -8,7 +8,7 @@ function startGame(questions, container, unit, resetView = () => {}, formatResul
   let answers
   const hits = new Set()
   function update() {
-    get('count').textContent = hits.size+' / '+answers.length+' '+unit
+    get('count').textContent = unit ? hits.size+' / '+answers.length+' '+unit : '全 '+deck.length+' 問'
     get('score').textContent = '正解 '+score+' 問'
   }
   function next() {
@@ -67,4 +67,45 @@ function startGame(questions, container, unit, resetView = () => {}, formatResul
 }
 function choose(option) {
   option.dispatchEvent(new Event('choice',{bubbles:true}))
+}
+
+function setupMap(map, maxZoom=8) {
+  const {width,height} = map.viewBox.baseVal
+  const get = id => document.getElementById(id)
+  let zoom = 1
+  function resize(scale, x=width/2, y=height/2) {
+    zoom = Math.max(1, Math.min(maxZoom, scale))
+    const w = width / zoom
+    const h = height / zoom
+    const left = Math.max(0, Math.min(width-w, x-w/2))
+    const top = Math.max(0, Math.min(height-h, y-h/2))
+    map.setAttribute('viewBox', [left,top,w,h].join(' '))
+  }
+  function scaleBy(factor) {
+    const box = map.viewBox.baseVal
+    resize(zoom*factor,box.x+box.width/2,box.y+box.height/2)
+  }
+  get('plus').onclick = () => scaleBy(2)
+  get('minus').onclick = () => scaleBy(.5)
+  get('reset').onclick = () => resize(1)
+  let drag
+  map.style.touchAction = 'none'
+  map.onpointerdown = e => {
+    drag = {x:e.clientX,y:e.clientY,box:map.viewBox.baseVal, moved:false}
+  }
+  map.onpointermove = e => {
+    if (!drag || zoom===1) return
+    const dx = e.clientX-drag.x
+    const dy = e.clientY-drag.y
+    if (Math.hypot(dx,dy)<5 && !drag.moved) return
+    drag.moved = true
+    map.setPointerCapture(e.pointerId)
+    const ratio = width / map.clientWidth / zoom
+    const b = drag.box
+    resize(zoom,b.x+b.width/2-dx*ratio,b.y+b.height/2-dy*ratio)
+    drag.x=e.clientX
+    drag.y=e.clientY
+  }
+  map.onpointerup = map.onpointercancel = () => {drag=null}
+  return () => resize(1)
 }
